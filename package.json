@@ -1,26 +1,16 @@
 {
-  "name": "ai-portfolio-agent",
-  "version": "1.0.0",
-  "main": "server.js",
+  "name": "portfolio-rag-agent",
+  "version": "2.0.0",
+  "private": true,
   "type": "module",
+  "description": "Ask Me chat backend for the portfolio: RAG on Cloudflare Workers + Workers AI + Supabase pgvector.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js",
-    "dev": "nodemon server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "dependencies": {
-    "@huggingface/transformers": "^3.8.1",
-    "@supabase/supabase-js": "^2.100.0",
-    "axios": "^1.13.6",
-    "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
-    "express": "^5.2.1"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "seed": "node scripts/seed.mjs"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "wrangler": "^4.86.0"
   }
 }

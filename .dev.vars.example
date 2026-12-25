@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `wrangler dev` and `npm run seed`. Never commit .dev.vars.
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_SECRET_KEY=<service role / secret key>
+
+# Only needed by `npm run seed` (embeds knowledge.json through the Workers AI REST API)
+CLOUDFLARE_ACCOUNT_ID=<account id>
+CLOUDFLARE_API_TOKEN=<token with Workers AI read permission>

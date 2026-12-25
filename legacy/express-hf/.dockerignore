@@ -1,0 +1,8 @@
+# Files that should NOT be copied into the Docker image.
+# Keeps the image small, faster to build, and free of secrets.
+
+node_modules      # rebuilt inside the image by `npm install`
+.git              # version-control history, not needed at runtime
+.github           # CI workflows, not needed at runtime
+.env              # SECRETS — must never be baked into an image
+npm-debug.log

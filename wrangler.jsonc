@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-rag-agent",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI", "remote": true },
+  // Keep the Supabase free project active (it pauses after ~7 days without DB activity).
+  "triggers": { "crons": ["0 */12 * * *"] },
+  "ratelimits": [
+    { "name": "IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "DAILY_CAP", "class_name": "DailyCap" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyCap"] }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://duypt14.is-a.dev,http://localhost:3000",
+    "DAILY_LIMIT": "500",
+    "CHAT_MODEL": "@cf/zai-org/glm-4.7-flash",
+    "THINKING": "off"
+  }
+}

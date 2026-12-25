@@ -1,8 +1,12 @@
 # Dependency directories
 node_modules/
 
-# Environment variables
+# Local secrets
 .env
+.dev.vars
 
-# Knowledge file
-knowledge.json
+# Wrangler local state
+.wrangler/
+
+# Throwaway proof-of-concept, kept local only
+poc/

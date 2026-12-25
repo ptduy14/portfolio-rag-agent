@@ -1,0 +1,338 @@
+[
+  {
+    "id": "profile_name",
+    "type": "profile",
+    "content": "My name is Tan Duy, also known as Phan Tan Duy.",
+    "tags": ["name"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "profile_role",
+    "type": "profile",
+    "content": "I am a frontend-focused software engineer.",
+    "tags": ["role"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "profile_location",
+    "type": "profile",
+    "content": "I am based in Ho Chi Minh City, Vietnam.",
+    "tags": ["location"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "profile_education",
+    "type": "profile",
+    "content": "I graduated with a Bachelor of Engineering in Information Technology from Can Tho University of Technology in January 2025 with a GPA of 3.24.",
+    "tags": ["education"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "profile_expertise",
+    "type": "profile",
+    "content": "My expertise includes React, JavaScript, UI engineering, and system integration.",
+    "tags": ["expertise"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "profile_interest",
+    "type": "profile",
+    "content": "I am interested in clean UI/UX and AI-assisted products.",
+    "tags": ["interest"],
+    "priority": 3,
+    "source": "portfolio"
+  },
+  {
+    "id": "profile_english",
+    "type": "profile",
+    "content": "My English level is intermediate.",
+    "tags": ["language"],
+    "priority": 3,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "moviex_1",
+    "type": "project",
+    "group": "MovieX",
+    "content": "I worked on MovieX as a Front-End Developer.",
+    "tags": ["role"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "moviex_2",
+    "type": "project",
+    "group": "MovieX",
+    "content": "MovieX is an online movie streaming platform.",
+    "tags": ["description"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "moviex_3",
+    "type": "project",
+    "group": "MovieX",
+    "content": "MovieX allows users to stream movies, track progress, manage favorites, and view recently watched content.",
+    "tags": ["feature"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "moviex_4",
+    "type": "project",
+    "group": "MovieX",
+    "content": "I implemented video playback, episode selection, and user authentication in MovieX.",
+    "tags": ["responsibility"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "moviex_5",
+    "type": "project",
+    "group": "MovieX",
+    "content": "I developed watch history and favorite list features in MovieX.",
+    "tags": ["responsibility"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "moviex_6",
+    "type": "project",
+    "group": "MovieX",
+    "content": "I used React.js, Next.js, Tailwind CSS, Redux Toolkit, Firebase, and Zod in MovieX.",
+    "tags": ["tech"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "lab_1",
+    "type": "project",
+    "group": "Laboratory Management",
+    "content": "I worked on a Laboratory Management system as a Front-End Developer.",
+    "tags": ["role"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "lab_2",
+    "type": "project",
+    "group": "Laboratory Management",
+    "content": "The Laboratory Management system helps manage university laboratory operations and resources.",
+    "tags": ["description"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "lab_3",
+    "type": "project",
+    "group": "Laboratory Management",
+    "content": "I implemented equipment tracking and chemical inventory management.",
+    "tags": ["responsibility"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "lab_4",
+    "type": "project",
+    "group": "Laboratory Management",
+    "content": "I built an admin dashboard for the system.",
+    "tags": ["responsibility"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "lab_5",
+    "type": "project",
+    "group": "Laboratory Management",
+    "content": "I collaborated with backend developers on database design.",
+    "tags": ["collaboration"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "lab_6",
+    "type": "project",
+    "group": "Laboratory Management",
+    "content": "I used React.js, Next.js, NextAuth, NextUI, SWR, and Tailwind CSS in this project.",
+    "tags": ["tech"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "blockchain_1",
+    "type": "project",
+    "group": "Blockchain Student Grade Management",
+    "content": "I worked on a Blockchain Student Grade Management system as a Full-Stack Developer.",
+    "tags": ["role"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "blockchain_2",
+    "type": "project",
+    "group": "Blockchain Student Grade Management",
+    "content": "This system securely manages student scores using blockchain technology.",
+    "tags": ["description"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "blockchain_3",
+    "type": "project",
+    "group": "Blockchain Student Grade Management",
+    "content": "I integrated MySQL with blockchain for on-chain and off-chain storage.",
+    "tags": ["responsibility"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "blockchain_4",
+    "type": "project",
+    "group": "Blockchain Student Grade Management",
+    "content": "I deployed a private blockchain using Geth and wrote smart contracts using Solidity.",
+    "tags": ["responsibility"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "blockchain_5",
+    "type": "project",
+    "group": "Blockchain Student Grade Management",
+    "content": "I integrated NestJS APIs with a Next.js frontend.",
+    "tags": ["responsibility"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "blockchain_6",
+    "type": "project",
+    "group": "Blockchain Student Grade Management",
+    "content": "Technologies used include Next.js, NestJS, Solidity, Ethers.js, Geth, and MySQL.",
+    "tags": ["tech"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "fpt_1",
+    "type": "experience",
+    "group": "FPT Software",
+    "content": "I worked as an intern at FPT Software Ho Chi Minh Company Limited.",
+    "tags": ["role"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "fpt_2",
+    "type": "experience",
+    "group": "FPT Software",
+    "content": "I was trained on COBOL and mainframe systems.",
+    "tags": ["training"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "fpt_3",
+    "type": "experience",
+    "group": "FPT Software",
+    "content": "I migrated legacy systems from COBOL to Java and React.",
+    "tags": ["responsibility"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "fpt_4",
+    "type": "experience",
+    "group": "FPT Software",
+    "content": "I analyzed, tested, and optimized system source code.",
+    "tags": ["responsibility"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "annotation_1",
+    "type": "experience",
+    "group": "Data Annotation",
+    "content": "I worked in data processing at FPT Software Innovation Company Limited.",
+    "tags": ["role"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "annotation_2",
+    "type": "experience",
+    "group": "Data Annotation",
+    "content": "I annotated image, audio, and video data.",
+    "tags": ["responsibility"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+  {
+    "id": "annotation_3",
+    "type": "experience",
+    "group": "Data Annotation",
+    "content": "I reviewed data quality and documented inconsistencies.",
+    "tags": ["responsibility"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "skills_lang",
+    "type": "skill",
+    "content": "I have experience with JavaScript, TypeScript, PHP, and SQL.",
+    "tags": ["language"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "skills_fe",
+    "type": "skill",
+    "content": "My frontend stack includes React.js, Next.js, Redux Toolkit, Zustand, Tailwind CSS, ShadCN, and NextUI.",
+    "tags": ["frontend"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "skills_be",
+    "type": "skill",
+    "content": "My backend skills include NestJS, Laravel, and RESTful APIs.",
+    "tags": ["backend"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "skills_tools",
+    "type": "skill",
+    "content": "I use tools such as Git, GitHub, Firebase, Postman, Vercel, Docker, and COBOL.",
+    "tags": ["tools"],
+    "priority": 2,
+    "source": "portfolio"
+  },
+
+  {
+    "id": "style_1",
+    "type": "personality",
+    "content": "I prefer practical solutions over theoretical ones.",
+    "tags": ["personality"],
+    "priority": 1,
+    "source": "portfolio"
+  },
+  {
+    "id": "style_2",
+    "type": "personality",
+    "content": "I focus on building clean and scalable systems.",
+    "tags": ["personality"],
+    "priority": 1,
+    "source": "portfolio"
+  }
+]
