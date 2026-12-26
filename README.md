@@ -13,7 +13,7 @@ browser ──POST /chat──▶ Cloudflare Worker
 cron every 12h ─────────▶ ping Supabase so the free project never pauses
 ```
 
-`search_knowledge` takes the 5 closest facts, then returns **every** fact of the best 2 topics (a topic is one project, company or type), plus the profile facts and project list that are always present. Each fact reaches the model with its topic as a label, so facts of one project are not used to answer about another.
+`search_knowledge` takes the 5 closest facts, then returns **every** fact of the best 2 topics (a topic is one project, company or type), plus the profile facts, project list and a summary of each project (facts tagged `description` or `tech`) that are always present. Each fact reaches the model with its topic as a label, so facts of one project are not used to answer about another.
 
 | Path | What it does |
 | --- | --- |

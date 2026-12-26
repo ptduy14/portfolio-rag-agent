@@ -14,7 +14,8 @@ create table if not exists public.documents_v2 (
 alter table public.documents_v2 enable row level security;
 
 -- Finds the closest facts, then returns every fact of the best topics (a topic = one project, company or type),
--- plus the profile facts and the project list that every answer can rely on.
+-- plus what every answer can rely on: the profile facts, the project list and a summary of each project
+-- (its facts tagged "description" or "tech").
 -- followup_embedding: the previous question joined with the current one, so "it" still finds its project.
 create or replace function public.search_knowledge(
   query_embedding vector(1024),
@@ -27,6 +28,7 @@ language sql stable
 as $$
   with scored as (
     select d.id, d.content, coalesce(d."group", d.type) as topic,
+      coalesce(d.type = 'project' and d.tags && array['description', 'tech'], false) as is_summary,
       1 - (d.embedding <=> query_embedding) as sim,
       row_number() over (order by d.embedding <=> query_embedding) as rank_now,
       row_number() over (order by d.embedding <=> followup_embedding) as rank_followup
@@ -53,11 +55,15 @@ as $$
   from public.documents_v2 d where d.type = 'project' having count(d."group") > 0
   union all
   select * from (
+    select s.id, s.content, s.topic, 'summary', s.sim from scored s where s.is_summary order by s.topic, s.id
+  ) summaries
+  union all
+  select * from (
     select s.id, s.content, s.topic, case when h.id is null then 'topic' else 'match' end, s.sim
     from scored s
     left join topics t on t.topic = s.topic
     left join hits h on h.id = s.id
-    where t.topic is not null or h.id is not null
+    where not s.is_summary and (t.topic is not null or h.id is not null)
     order by coalesce(t.pos, 1000 + h.pos), s.id
   ) found;
 $$;
