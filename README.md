@@ -17,8 +17,11 @@ cron every 12h ─────────▶ ping Supabase so the free project 
 
 | Path | What it does |
 | --- | --- |
-| `POST /chat` | Body `{ message, history? }` (message ≤ 500 chars, history ≤ 6 `{role, content}`). Replies with Server-Sent Events: `token {text}`, `tool {name}`, `sources {sources}` (topics the answer used), `done {neurons}`, `error {error}`. `429 {error:"rate_limited", scope:"ip"\|"daily"}` when limited. |
+| `POST /chat` | Body `{ message, history? }` (message ≤ 500 chars, history ≤ 6 `{role, content}`). Replies with Server-Sent Events: `token {text}`, `tool {name}`, `sources {sources}` (topics the answer used), `done {id, neurons}`, then `saved {id}` if the question was kept for review, or `error {error}`. `429 {error:"rate_limited", scope:"ip"\|"daily"}` when limited. |
+| `POST /feedback` | Body `{ id, rating: "up"\|"down", question, answer, context? }`; `id` comes from the `done` event. Stores the rating. |
 | `GET /heartbeat` | `{status:"ok"}` when the database answers; used by the frontend status line. |
+
+After each answer a second short model call decides whether it was `answered`, `partial`, `missing` or `off_topic`. Partial and missing questions are saved in `chat_questions` (emails and phone numbers masked, no IP) so the knowledge can be improved.
 
 Config lives in `wrangler.jsonc` (`vars`): allowed origins, `CHAT_MODEL`, `THINKING` (`off` = faster, cheaper answers). The daily neuron cap and search sizes are in `src/config.js`.
 
@@ -38,7 +41,7 @@ Workers AI always runs remotely, so local `/chat` calls spend the free daily quo
 1. Edit `knowledge.json` (each item: `id`, `type`, `content`, optional `group`, `tags`, `priority`).
 2. `npm run seed` — embeds every item, upserts it into `documents_v2` and removes ids that were deleted from the file.
 
-The table and search function are in `sql/schema.sql` (run in the Supabase SQL editor, again after each change and before deploying; safe to re-run).
+The tables and search function are in `sql/schema.sql` (run in the Supabase SQL editor, again after each change and before deploying; safe to re-run).
 
 ## Deploy
 

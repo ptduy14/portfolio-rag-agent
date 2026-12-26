@@ -67,3 +67,22 @@ as $$
     order by coalesce(t.pos, 1000 + h.pos), s.id
   ) found;
 $$;
+
+-- Questions the agent could not fully answer, or that a visitor rated. Anonymous; Duy reviews and deletes them.
+create table if not exists public.chat_questions (
+  id uuid primary key,
+  created_at timestamptz not null default now(),
+  question text not null check (char_length(question) <= 500),
+  context text check (char_length(context) <= 500), -- the previous question, for follow-ups
+  answer text not null check (char_length(answer) <= 2000),
+  result text not null default 'answered' check (result in ('answered', 'partial', 'missing')),
+  rating text check (rating in ('up', 'down')),
+  status text not null default 'new' check (status in ('new', 'done'))
+);
+
+create index if not exists chat_questions_status_idx on public.chat_questions (status, created_at desc);
+
+-- Only the Worker's secret key may touch this table.
+alter table public.chat_questions enable row level security;
+revoke all on public.chat_questions from anon, authenticated;
+grant select, insert, update, delete on public.chat_questions to service_role;

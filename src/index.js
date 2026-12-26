@@ -2,9 +2,10 @@ import { MAX_HISTORY_CHARS, MAX_HISTORY_MESSAGES, MAX_MESSAGE_CHARS, missingConf
 import { corsHeaders, json } from "./http.js";
 import { streamReply } from "./llm.js";
 import { systemPrompt } from "./prompt.js";
-import { checkLimits, isQuotaError } from "./rate-limit.js";
+import { parseFeedback } from "./questions.js";
+import { checkLimits, feedbackAllowed, isQuotaError } from "./rate-limit.js";
 import { retrieve } from "./retrieval.js";
-import { pingDatabase } from "./supabase.js";
+import { pingDatabase, saveQuestion } from "./supabase.js";
 
 export { DailyCap } from "./rate-limit.js";
 
@@ -20,13 +21,11 @@ function parseChat(body) {
   return { message, history };
 }
 
+const readJson = (request) => request.json().catch(() => undefined);
+
 async function handleChat(request, env, ctx, cors) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "invalid_json" }, 400, cors);
-  }
+  const body = await readJson(request);
+  if (body === undefined) return json({ error: "invalid_json" }, 400, cors);
   const input = parseChat(body);
   if (input.error) return json({ error: input.error }, 400, cors);
 
@@ -39,10 +38,24 @@ async function handleChat(request, env, ctx, cors) {
     ...input.history,
     { role: "user", content: input.message },
   ];
-  const stream = await streamReply(env, ctx, messages, docs);
+  const turn = {
+    id: crypto.randomUUID(),
+    question: input.message,
+    context: input.history.filter((m) => m.role === "user").at(-1)?.content,
+  };
+  const stream = await streamReply(env, ctx, messages, docs, turn);
   return new Response(stream, {
     headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...cors },
   });
+}
+
+// Visitor rating of one answer; the pair is sent back because answered questions are not stored.
+async function handleFeedback(request, env, cors) {
+  if (!(await feedbackAllowed(request, env))) return json({ error: "rate_limited", scope: "ip" }, 429, cors);
+  const feedback = parseFeedback(await readJson(request));
+  if (!feedback) return json({ error: "invalid_feedback" }, 400, cors);
+  await saveQuestion(env, feedback);
+  return json({ status: "ok" }, 200, cors);
 }
 
 async function handleHeartbeat(env, cors) {
@@ -70,6 +83,7 @@ export default {
     try {
       if (pathname === "/heartbeat" && request.method === "GET") return await handleHeartbeat(env, cors);
       if (pathname === "/chat" && request.method === "POST") return await handleChat(request, env, ctx, cors);
+      if (pathname === "/feedback" && request.method === "POST") return await handleFeedback(request, env, cors);
       return json({ error: "not_found" }, 404, cors);
     } catch (err) {
       console.error(pathname, err.message);

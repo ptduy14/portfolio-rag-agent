@@ -1,5 +1,6 @@
 import { MAX_OUTPUT_TOKENS, NEURONS_IF_UNKNOWN } from "./config.js";
 import { TOOLS, TOOL_REPLIES } from "./prompt.js";
+import { reviewAnswer } from "./questions.js";
 import { isQuotaError, recordNeurons } from "./rate-limit.js";
 import { sourcesOf } from "./sources.js";
 
@@ -20,15 +21,16 @@ async function startModel(env, messages) {
   }
 }
 
-// Re-emits the provider's OpenAI-style stream as our own events (token, tool, sources, done, error),
+// Re-emits the provider's OpenAI-style stream as our own events (token, tool, sources, done, saved, error),
 // so the frontend never depends on one provider's format and never sees reasoning text.
-async function pump(env, upstream, writer, docs) {
+async function pump(env, upstream, writer, docs, turn) {
   const reader = upstream.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let answer = "";
   let tool = null;
   let neurons = null;
+  let finished = false;
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -62,21 +64,30 @@ async function pump(env, upstream, writer, docs) {
     }
     if (!answer && tool) await writer.write(sse("token", { text: TOOL_REPLIES[tool] }));
     await writer.write(sse("sources", { sources: tool ? [] : sourcesOf(docs, answer) }));
-    await writer.write(sse("done", { neurons }));
+    await writer.write(sse("done", { id: turn.id, neurons }));
+    finished = true;
   } catch (err) {
     // Also reached when the visitor closes the page, where writing fails too.
     console.error("stream failed:", err?.message);
     await reader.cancel().catch(() => {});
     await writer.write(sse("error", { error: "stream_failed" })).catch(() => {});
-  } finally {
-    await writer.close().catch(() => {});
-    await recordNeurons(env, neurons ?? NEURONS_IF_UNKNOWN);
   }
+  await recordNeurons(env, neurons ?? NEURONS_IF_UNKNOWN).catch((err) => console.error("neuron count failed:", err.message));
+
+  // The visitor already has the answer; if this fails only the saved copy is lost.
+  if (finished && answer && !tool) {
+    try {
+      if (await reviewAnswer(env, { ...turn, answer })) await writer.write(sse("saved", { id: turn.id })).catch(() => {});
+    } catch (err) {
+      console.error("review failed:", err.message);
+    }
+  }
+  await writer.close().catch(() => {});
 }
 
-export async function streamReply(env, ctx, messages, docs) {
+export async function streamReply(env, ctx, messages, docs, turn) {
   const upstream = await startModel(env, messages);
   const { readable, writable } = new TransformStream();
-  ctx.waitUntil(pump(env, upstream, writable.getWriter(), docs));
+  ctx.waitUntil(pump(env, upstream, writable.getWriter(), docs, turn));
   return readable;
 }

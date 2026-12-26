@@ -22,10 +22,16 @@ export const recordNeurons = (env, neurons) => dailyCap(env).add(neurons);
 // Workers AI error 3036: the account's free neurons for today are gone.
 export const isQuotaError = (err) => /\b3036\b|daily free allocation/i.test(err?.message || "");
 
+const ipOf = (request) => request.headers.get("CF-Connecting-IP") || "unknown";
+
+export async function feedbackAllowed(request, env) {
+  const { success } = await env.IP_LIMITER.limit({ key: `feedback:${ipOf(request)}` });
+  return success;
+}
+
 // Returns null when allowed, or the scope that blocked the request ("ip" | "daily").
 export async function checkLimits(request, env) {
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const { success } = await env.IP_LIMITER.limit({ key: ip });
+  const { success } = await env.IP_LIMITER.limit({ key: ipOf(request) });
   if (!success) return "ip";
 
   return (await dailyCap(env).spent()) >= DAILY_NEURON_LIMIT ? "daily" : null;

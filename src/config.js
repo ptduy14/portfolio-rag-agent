@@ -5,6 +5,7 @@ export const FOLLOWUP_QUESTIONS = 2; // earlier questions joined to the current 
 export const MAX_MESSAGE_CHARS = 500;
 export const MAX_HISTORY_MESSAGES = 6;
 export const MAX_HISTORY_CHARS = 1000;
+export const MAX_SAVED_ANSWER_CHARS = 2000;
 export const MAX_OUTPUT_TOKENS = 800;
 
 // Cloudflare gives 10,000 free neurons a day; the gap covers embeddings and answers already in flight.

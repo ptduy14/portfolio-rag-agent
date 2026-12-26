@@ -12,11 +12,20 @@ async function request(env, path, init = {}) {
     },
   });
   if (!res.ok) throw new Error(`supabase ${path.split("?")[0]} ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  return res.json();
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
 
 // A real query: Supabase only counts DB activity (not connections) toward keeping a free project awake.
 export const pingDatabase = (env) => request(env, "documents_v2?select=id&limit=1");
+
+// Inserts the row, or updates only the given columns when the id exists (saving and rating can arrive in any order).
+export const saveQuestion = (env, row) =>
+  request(env, "chat_questions?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(row),
+  });
 
 export const searchKnowledge = (env, embedding, followupEmbedding) =>
   request(env, "rpc/search_knowledge", {
