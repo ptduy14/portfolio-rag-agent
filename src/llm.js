@@ -1,5 +1,7 @@
-import { MAX_OUTPUT_TOKENS } from "./config.js";
+import { MAX_OUTPUT_TOKENS, NEURONS_IF_UNKNOWN } from "./config.js";
 import { TOOLS, TOOL_REPLIES } from "./prompt.js";
+import { isQuotaError, recordNeurons } from "./rate-limit.js";
+import { sourcesOf } from "./sources.js";
 
 const encoder = new TextEncoder();
 const sse = (event, data) => encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -10,6 +12,7 @@ async function startModel(env, messages) {
   try {
     return await env.AI.run(env.CHAT_MODEL, input);
   } catch (err) {
+    if (isQuotaError(err)) throw err;
     // A malformed tool call can fail the whole request; answering without tools beats an error.
     console.warn("model call failed, retrying without tools:", err.message);
     delete input.tools;
@@ -17,13 +20,13 @@ async function startModel(env, messages) {
   }
 }
 
-// Re-emits the provider's OpenAI-style stream as our own events (token, tool, done, error),
+// Re-emits the provider's OpenAI-style stream as our own events (token, tool, sources, done, error),
 // so the frontend never depends on one provider's format and never sees reasoning text.
-async function pump(upstream, writer) {
+async function pump(env, upstream, writer, docs) {
   const reader = upstream.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  let wroteText = false;
+  let answer = "";
   let tool = null;
   let neurons = null;
   try {
@@ -46,7 +49,7 @@ async function pump(upstream, writer) {
         }
         const delta = event.choices?.[0]?.delta || {};
         if (delta.content) {
-          wroteText = true;
+          answer += delta.content;
           await writer.write(sse("token", { text: delta.content }));
         }
         const name = delta.tool_calls?.[0]?.function?.name;
@@ -57,19 +60,23 @@ async function pump(upstream, writer) {
         if (event.usage?.neurons != null) neurons = event.usage.neurons;
       }
     }
-    if (!wroteText && tool) await writer.write(sse("token", { text: TOOL_REPLIES[tool] }));
+    if (!answer && tool) await writer.write(sse("token", { text: TOOL_REPLIES[tool] }));
+    await writer.write(sse("sources", { sources: tool ? [] : sourcesOf(docs, answer) }));
     await writer.write(sse("done", { neurons }));
   } catch (err) {
-    console.error("stream failed:", err.message);
-    await writer.write(sse("error", { error: "stream_failed" }));
+    // Also reached when the visitor closes the page, where writing fails too.
+    console.error("stream failed:", err?.message);
+    await reader.cancel().catch(() => {});
+    await writer.write(sse("error", { error: "stream_failed" })).catch(() => {});
   } finally {
-    await writer.close();
+    await writer.close().catch(() => {});
+    await recordNeurons(env, neurons ?? NEURONS_IF_UNKNOWN);
   }
 }
 
-export async function streamReply(env, ctx, messages) {
+export async function streamReply(env, ctx, messages, docs) {
   const upstream = await startModel(env, messages);
   const { readable, writable } = new TransformStream();
-  ctx.waitUntil(pump(upstream, writable.getWriter()));
+  ctx.waitUntil(pump(env, upstream, writable.getWriter(), docs));
   return readable;
 }

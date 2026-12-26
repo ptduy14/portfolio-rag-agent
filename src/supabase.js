@@ -1,3 +1,5 @@
+import { MATCH_COUNT, TOPIC_COUNT } from "./config.js";
+
 // Supabase over PostgREST with fetch (no SDK, keeps the Worker small).
 async function request(env, path, init = {}) {
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
@@ -16,8 +18,13 @@ async function request(env, path, init = {}) {
 // A real query: Supabase only counts DB activity (not connections) toward keeping a free project awake.
 export const pingDatabase = (env) => request(env, "documents_v2?select=id&limit=1");
 
-export const matchDocuments = (env, embedding, count) =>
-  request(env, "rpc/match_documents_v2", {
+export const searchKnowledge = (env, embedding, followupEmbedding) =>
+  request(env, "rpc/search_knowledge", {
     method: "POST",
-    body: JSON.stringify({ query_embedding: embedding, match_count: count }),
+    body: JSON.stringify({
+      query_embedding: embedding,
+      followup_embedding: followupEmbedding ?? null,
+      match_count: MATCH_COUNT,
+      topic_count: TOPIC_COUNT,
+    }),
   });

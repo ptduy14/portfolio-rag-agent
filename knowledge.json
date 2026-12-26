@@ -26,7 +26,7 @@
   {
     "id": "profile_education",
     "type": "profile",
-    "content": "I graduated with a Bachelor of Engineering in Information Technology from Can Tho University of Technology in January 2025 with a GPA of 3.24.",
+    "content": "I graduated with a Bachelor of Engineering in Information Technology from Can Tho University of Technology (CTUT, in Vietnamese: Trường Đại học Kỹ thuật – Công nghệ Cần Thơ) in January 2025 with a GPA of 3.24.",
     "tags": ["education"],
     "priority": 2,
     "source": "portfolio"

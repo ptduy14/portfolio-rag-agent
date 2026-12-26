@@ -13,15 +13,51 @@ create table if not exists public.documents_v2 (
 
 alter table public.documents_v2 enable row level security;
 
-create or replace function public.match_documents_v2(
+-- Finds the closest facts, then returns every fact of the best topics (a topic = one project, company or type),
+-- plus the profile facts and the project list that every answer can rely on.
+-- followup_embedding: the previous question joined with the current one, so "it" still finds its project.
+create or replace function public.search_knowledge(
   query_embedding vector(1024),
-  match_count int default 5
+  followup_embedding vector(1024) default null,
+  match_count int default 5,
+  topic_count int default 2
 )
-returns table (id text, content text, type text, priority int, similarity float)
+returns table (id text, content text, topic text, role text, similarity float)
 language sql stable
 as $$
-  select d.id, d.content, d.type, d.priority, 1 - (d.embedding <=> query_embedding) as similarity
-  from public.documents_v2 d
-  order by d.embedding <=> query_embedding
-  limit match_count;
+  with scored as (
+    select d.id, d.content, coalesce(d."group", d.type) as topic,
+      1 - (d.embedding <=> query_embedding) as sim,
+      row_number() over (order by d.embedding <=> query_embedding) as rank_now,
+      row_number() over (order by d.embedding <=> followup_embedding) as rank_followup
+    from public.documents_v2 d
+    where d.type is distinct from 'profile'
+  ),
+  hits as (
+    select s.*, case when followup_embedding is null then rank_now * 2
+      else least(rank_now * 2, rank_followup * 2 + 1) end as pos
+    from scored s
+    order by pos
+    limit match_count
+  ),
+  topics as (
+    select h.topic, min(h.pos) as pos from hits h group by h.topic order by 2 limit topic_count
+  )
+  select * from (
+    select d.id, d.content, 'profile'::text, 'core'::text, null::float
+    from public.documents_v2 d where d.type = 'profile' order by d.priority, d.id
+  ) core
+  union all
+  select 'project_list', 'The projects I can talk about: ' || string_agg(distinct d."group", ', ') || '.',
+    'projects', 'core', null
+  from public.documents_v2 d where d.type = 'project' having count(d."group") > 0
+  union all
+  select * from (
+    select s.id, s.content, s.topic, case when h.id is null then 'topic' else 'match' end, s.sim
+    from scored s
+    left join topics t on t.topic = s.topic
+    left join hits h on h.id = s.id
+    where t.topic is not null or h.id is not null
+    order by coalesce(t.pos, 1000 + h.pos), s.id
+  ) found;
 $$;

@@ -1,9 +1,15 @@
 export const EMBED_MODEL = "@cf/baai/bge-m3";
-export const MATCH_COUNT = 5;
+export const MATCH_COUNT = 5; // closest facts that decide the topics
+export const TOPIC_COUNT = 2; // topics whose facts are all given to the model
+export const FOLLOWUP_QUESTIONS = 2; // earlier questions joined to the current one for the second search
 export const MAX_MESSAGE_CHARS = 500;
 export const MAX_HISTORY_MESSAGES = 6;
-export const MAX_HISTORY_CHARS = 2000;
+export const MAX_HISTORY_CHARS = 1000;
 export const MAX_OUTPUT_TOKENS = 800;
+
+// Cloudflare gives 10,000 free neurons a day; the gap covers embeddings and answers already in flight.
+export const DAILY_NEURON_LIMIT = 9500;
+export const NEURONS_IF_UNKNOWN = 30; // charged when a reply ends without reporting its usage
 
 const REQUIRED_SECRETS = ["SUPABASE_URL", "SUPABASE_SECRET_KEY"];
 const REQUIRED_BINDINGS = ["AI", "IP_LIMITER", "DAILY_CAP"];

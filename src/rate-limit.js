@@ -1,15 +1,26 @@
 import { DurableObject } from "cloudflare:workers";
+import { DAILY_NEURON_LIMIT } from "./config.js";
 
-// One counter for the whole Worker; resets when the UTC date changes.
+// Neurons spent today by the whole Worker; resets with Cloudflare's quota at 00:00 UTC.
 export class DailyCap extends DurableObject {
-  async increment() {
-    const today = new Date().toISOString().slice(0, 10);
-    const state = (await this.ctx.storage.get("state")) || {};
-    const count = state.day === today ? state.count + 1 : 1;
-    await this.ctx.storage.put("state", { day: today, count });
-    return count;
+  async spent() {
+    const state = await this.ctx.storage.get("state");
+    return state?.day === today() ? state.neurons || 0 : 0;
+  }
+
+  async add(neurons) {
+    const total = (await this.spent()) + neurons;
+    await this.ctx.storage.put("state", { day: today(), neurons: total });
   }
 }
+
+const today = () => new Date().toISOString().slice(0, 10);
+const dailyCap = (env) => env.DAILY_CAP.get(env.DAILY_CAP.idFromName("global"));
+
+export const recordNeurons = (env, neurons) => dailyCap(env).add(neurons);
+
+// Workers AI error 3036: the account's free neurons for today are gone.
+export const isQuotaError = (err) => /\b3036\b|daily free allocation/i.test(err?.message || "");
 
 // Returns null when allowed, or the scope that blocked the request ("ip" | "daily").
 export async function checkLimits(request, env) {
@@ -17,7 +28,5 @@ export async function checkLimits(request, env) {
   const { success } = await env.IP_LIMITER.limit({ key: ip });
   if (!success) return "ip";
 
-  const cap = env.DAILY_CAP.get(env.DAILY_CAP.idFromName("global"));
-  const used = await cap.increment();
-  return used > Number(env.DAILY_LIMIT) ? "daily" : null;
+  return (await dailyCap(env).spent()) >= DAILY_NEURON_LIMIT ? "daily" : null;
 }

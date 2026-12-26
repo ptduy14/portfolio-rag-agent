@@ -2,7 +2,7 @@ import { MAX_HISTORY_CHARS, MAX_HISTORY_MESSAGES, MAX_MESSAGE_CHARS, missingConf
 import { corsHeaders, json } from "./http.js";
 import { streamReply } from "./llm.js";
 import { systemPrompt } from "./prompt.js";
-import { checkLimits } from "./rate-limit.js";
+import { checkLimits, isQuotaError } from "./rate-limit.js";
 import { retrieve } from "./retrieval.js";
 import { pingDatabase } from "./supabase.js";
 
@@ -33,13 +33,13 @@ async function handleChat(request, env, ctx, cors) {
   const blocked = await checkLimits(request, env);
   if (blocked) return json({ error: "rate_limited", scope: blocked }, 429, cors);
 
-  const docs = await retrieve(env, input.message);
+  const docs = await retrieve(env, input.message, input.history);
   const messages = [
-    { role: "system", content: systemPrompt(docs) },
+    { role: "system", content: systemPrompt(docs, input.message) },
     ...input.history,
     { role: "user", content: input.message },
   ];
-  const stream = await streamReply(env, ctx, messages);
+  const stream = await streamReply(env, ctx, messages, docs);
   return new Response(stream, {
     headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...cors },
   });
@@ -73,6 +73,7 @@ export default {
       return json({ error: "not_found" }, 404, cors);
     } catch (err) {
       console.error(pathname, err.message);
+      if (isQuotaError(err)) return json({ error: "rate_limited", scope: "daily" }, 429, cors);
       return json({ error: "internal_error" }, 500, cors);
     }
   },

@@ -6,19 +6,21 @@ Backend of the **Ask Me** terminal on [duypt14.is-a.dev](https://duypt14.is-a.de
 
 ```
 browser ──POST /chat──▶ Cloudflare Worker
-                          ├─ rate limit: 5 req/min per IP + daily cap (Durable Object)
-                          ├─ embed question ── Workers AI  @cf/baai/bge-m3
-                          ├─ top 5 facts ───── Supabase    rpc/match_documents_v2 (pgvector)
+                          ├─ rate limit: 5 req/min per IP + daily neuron cap (Durable Object)
+                          ├─ embed question ── Workers AI  @cf/baai/bge-m3 (follow-ups: also with the previous question)
+                          ├─ find facts ────── Supabase    rpc/search_knowledge (pgvector)
                           └─ answer (SSE) ──── Workers AI  @cf/zai-org/glm-4.7-flash
 cron every 12h ─────────▶ ping Supabase so the free project never pauses
 ```
 
+`search_knowledge` takes the 5 closest facts, then returns **every** fact of the best 2 topics (a topic is one project, company or type), plus the profile facts and project list that are always present. Each fact reaches the model with its topic as a label, so facts of one project are not used to answer about another.
+
 | Path | What it does |
 | --- | --- |
-| `POST /chat` | Body `{ message, history? }` (message ≤ 500 chars, history ≤ 6 `{role, content}`). Replies with Server-Sent Events: `token {text}`, `tool {name}`, `done {neurons}`, `error {error}`. `429 {error:"rate_limited", scope:"ip"\|"daily"}` when limited. |
+| `POST /chat` | Body `{ message, history? }` (message ≤ 500 chars, history ≤ 6 `{role, content}`). Replies with Server-Sent Events: `token {text}`, `tool {name}`, `sources {sources}` (topics the answer used), `done {neurons}`, `error {error}`. `429 {error:"rate_limited", scope:"ip"\|"daily"}` when limited. |
 | `GET /heartbeat` | `{status:"ok"}` when the database answers; used by the frontend status line. |
 
-Config lives in `wrangler.jsonc` (`vars`): allowed origins, `DAILY_LIMIT`, `CHAT_MODEL`, `THINKING` (`off` = faster, cheaper answers).
+Config lives in `wrangler.jsonc` (`vars`): allowed origins, `CHAT_MODEL`, `THINKING` (`off` = faster, cheaper answers). The daily neuron cap and search sizes are in `src/config.js`.
 
 ## Local development
 
@@ -36,7 +38,7 @@ Workers AI always runs remotely, so local `/chat` calls spend the free daily quo
 1. Edit `knowledge.json` (each item: `id`, `type`, `content`, optional `group`, `tags`, `priority`).
 2. `npm run seed` — embeds every item, upserts it into `documents_v2` and removes ids that were deleted from the file.
 
-The table and search function are in `sql/schema.sql` (run once in the Supabase SQL editor).
+The table and search function are in `sql/schema.sql` (run in the Supabase SQL editor, again after each change and before deploying; safe to re-run).
 
 ## Deploy
 
