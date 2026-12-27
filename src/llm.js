@@ -2,7 +2,6 @@ import { MAX_OUTPUT_TOKENS, NEURONS_IF_UNKNOWN } from "./config.js";
 import { TOOLS, TOOL_REPLIES } from "./prompt.js";
 import { reviewAnswer } from "./questions.js";
 import { isQuotaError, recordNeurons } from "./rate-limit.js";
-import { sourcesOf } from "./sources.js";
 
 const encoder = new TextEncoder();
 const sse = (event, data) => encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -21,9 +20,9 @@ async function startModel(env, messages) {
   }
 }
 
-// Re-emits the provider's OpenAI-style stream as our own events (token, tool, sources, done, saved, error),
+// Re-emits the provider's OpenAI-style stream as our own events (token, tool, done, saved, error),
 // so the frontend never depends on one provider's format and never sees reasoning text.
-async function pump(env, upstream, writer, docs, turn) {
+async function pump(env, upstream, writer, turn) {
   const reader = upstream.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -63,7 +62,6 @@ async function pump(env, upstream, writer, docs, turn) {
       }
     }
     if (!answer && tool) await writer.write(sse("token", { text: TOOL_REPLIES[tool] }));
-    await writer.write(sse("sources", { sources: tool ? [] : sourcesOf(docs, answer) }));
     await writer.write(sse("done", { id: turn.id, neurons }));
     finished = true;
   } catch (err) {
@@ -85,9 +83,9 @@ async function pump(env, upstream, writer, docs, turn) {
   await writer.close().catch(() => {});
 }
 
-export async function streamReply(env, ctx, messages, docs, turn) {
+export async function streamReply(env, ctx, messages, turn) {
   const upstream = await startModel(env, messages);
   const { readable, writable } = new TransformStream();
-  ctx.waitUntil(pump(env, upstream, writable.getWriter(), docs, turn));
+  ctx.waitUntil(pump(env, upstream, writable.getWriter(), turn));
   return readable;
 }

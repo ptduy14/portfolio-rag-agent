@@ -8,6 +8,9 @@ export const MAX_HISTORY_CHARS = 1000;
 export const MAX_SAVED_ANSWER_CHARS = 2000;
 export const MAX_OUTPUT_TOKENS = 800;
 
+export const ADMIN_USER_ID = "a788402d-aa1c-4745-adda-2e020c3e5801"; // Supabase Auth user allowed on /admin
+export const ADMIN_QUESTION_LIMIT = 200;
+
 // Cloudflare gives 10,000 free neurons a day; the gap covers embeddings and answers already in flight.
 export const DAILY_NEURON_LIMIT = 9500;
 export const NEURONS_IF_UNKNOWN = 30; // charged when a reply ends without reporting its usage

@@ -17,11 +17,16 @@ cron every 12h ─────────▶ ping Supabase so the free project 
 
 | Path | What it does |
 | --- | --- |
-| `POST /chat` | Body `{ message, history? }` (message ≤ 500 chars, history ≤ 6 `{role, content}`). Replies with Server-Sent Events: `token {text}`, `tool {name}`, `sources {sources}` (topics the answer used), `done {id, neurons}`, then `saved {id}` if the question was kept for review, or `error {error}`. `429 {error:"rate_limited", scope:"ip"\|"daily"}` when limited. |
+| `POST /chat` | Body `{ message, history? }` (message ≤ 500 chars, history ≤ 6 `{role, content}`). Replies with Server-Sent Events: `token {text}`, `tool {name}`, `done {id, neurons}`, then `saved {id}` if the question was kept for review, or `error {error}`. `429 {error:"rate_limited", scope:"ip"\|"daily"}` when limited. |
 | `POST /feedback` | Body `{ id, rating: "up"\|"down", question, answer, context? }`; `id` comes from the `done` event. Stores the rating. |
+| `GET /admin/questions` | The latest 200 saved questions, unhandled first: `{ questions, hasMore }`. |
+| `PATCH /admin/questions/:id` | Body `{ status: "new"\|"done" }`. |
+| `DELETE /admin/questions/:id` | Deletes one saved question. |
 | `GET /heartbeat` | `{status:"ok"}` when the database answers; used by the frontend status line. |
 
 After each answer a second short model call decides whether it was `answered`, `partial`, `missing` or `off_topic`. Partial and missing questions are saved in `chat_questions` (emails and phone numbers masked, no IP) so the knowledge can be improved.
+
+The `/admin` routes need `Authorization: Bearer <Supabase access token>`. The Worker checks the token's signature with the project's public keys and accepts one user only (`ADMIN_USER_ID` in `src/config.js`): `401` when not signed in, `403` for anyone else.
 
 Config lives in `wrangler.jsonc` (`vars`): allowed origins, `CHAT_MODEL`, `THINKING` (`off` = faster, cheaper answers). The daily neuron cap and search sizes are in `src/config.js`.
 

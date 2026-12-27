@@ -1,5 +1,6 @@
+import { handleAdmin } from "./admin.js";
 import { MAX_HISTORY_CHARS, MAX_HISTORY_MESSAGES, MAX_MESSAGE_CHARS, missingConfig } from "./config.js";
-import { corsHeaders, json } from "./http.js";
+import { corsHeaders, json, readJson } from "./http.js";
 import { streamReply } from "./llm.js";
 import { systemPrompt } from "./prompt.js";
 import { parseFeedback } from "./questions.js";
@@ -21,8 +22,6 @@ function parseChat(body) {
   return { message, history };
 }
 
-const readJson = (request) => request.json().catch(() => undefined);
-
 async function handleChat(request, env, ctx, cors) {
   const body = await readJson(request);
   if (body === undefined) return json({ error: "invalid_json" }, 400, cors);
@@ -43,7 +42,7 @@ async function handleChat(request, env, ctx, cors) {
     question: input.message,
     context: input.history.filter((m) => m.role === "user").at(-1)?.content,
   };
-  const stream = await streamReply(env, ctx, messages, docs, turn);
+  const stream = await streamReply(env, ctx, messages, turn);
   return new Response(stream, {
     headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...cors },
   });
@@ -84,6 +83,7 @@ export default {
       if (pathname === "/heartbeat" && request.method === "GET") return await handleHeartbeat(env, cors);
       if (pathname === "/chat" && request.method === "POST") return await handleChat(request, env, ctx, cors);
       if (pathname === "/feedback" && request.method === "POST") return await handleFeedback(request, env, cors);
+      if (pathname.startsWith("/admin/")) return await handleAdmin(request, env, pathname, cors);
       return json({ error: "not_found" }, 404, cors);
     } catch (err) {
       console.error(pathname, err.message);

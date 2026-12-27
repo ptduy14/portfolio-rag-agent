@@ -12,6 +12,7 @@ create table if not exists public.documents_v2 (
 );
 
 alter table public.documents_v2 enable row level security;
+revoke all on public.documents_v2 from anon, authenticated;
 
 -- Finds the closest facts, then returns every fact of the best topics (a topic = one project, company or type),
 -- plus what every answer can rely on: the profile facts, the project list and a summary of each project

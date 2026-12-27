@@ -27,6 +27,21 @@ export const saveQuestion = (env, row) =>
     body: JSON.stringify(row),
   });
 
+const QUESTION_COLUMNS = "id,created_at,question,context,answer,result,rating,status";
+
+// Unhandled questions first, newest first within each status.
+export const listQuestions = (env, limit) =>
+  request(env, `chat_questions?select=${QUESTION_COLUMNS}&order=status.desc,created_at.desc&limit=${limit}`);
+
+export const setQuestionStatus = (env, id, status) =>
+  request(env, `chat_questions?id=eq.${id}&select=${QUESTION_COLUMNS}`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ status }),
+  });
+
+export const deleteQuestion = (env, id) => request(env, `chat_questions?id=eq.${id}`, { method: "DELETE" });
+
 export const searchKnowledge = (env, embedding, followupEmbedding) =>
   request(env, "rpc/search_knowledge", {
     method: "POST",
